@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StayBook - Find Your Perfect Stay</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <a href="#" class="logo" onclick="app.navigate('home')">
+                <span class="logo-icon">S</span>
+                <span class="logo-text">StayBook</span>
+            </a>
+            <nav class="nav">
+                <a href="#" class="nav-link" onclick="app.navigate('home')">Search</a>
+                <a href="#" class="nav-link" onclick="app.navigate('my-bookings')" id="nav-my-bookings" style="display:none;">My Bookings</a>
+                <a href="#" class="nav-link" onclick="app.navigate('host-dashboard')" id="nav-host-dashboard" style="display:none;">Host Dashboard</a>
+            </nav>
+            <div class="user-menu">
+                <button class="btn btn-outline" id="login-btn" onclick="app.showModal('auth-modal')">Sign In</button>
+                <div class="user-info" id="user-info" style="display:none;">
+                    <span id="user-name"></span>
+                    <button class="btn btn-text" onclick="app.logout()">Logout</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <!-- Home View -->
+        <div id="home-view" class="view">
+            <section class="hero">
+                <div class="hero-content">
+                    <h1>Find your next stay</h1>
+                    <p>Search deals on hotels, homes, and much more...</p>
+                    <form class="search-form" onsubmit="app.searchRooms(event)">
+                        <div class="search-field">
+                            <label for="search-city">Where are you going?</label>
+                            <input type="text" id="search-city" placeholder="Enter a city" required>
+                        </div>
+                        <div class="search-field">
+                            <label for="search-checkin">Check-in</label>
+                            <input type="date" id="search-checkin" required>
+                        </div>
+                        <div class="search-field">
+                            <label for="search-checkout">Check-out</label>
+                            <input type="date" id="search-checkout" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-search">Search</button>
+                    </form>
+                </div>
+            </section>
+
+            <section class="featured-cities">
+                <h2>Popular Destinations</h2>
+                <div class="city-grid">
+                    <div class="city-card" onclick="app.searchCity('New York')">
+                        <div class="city-image" style="background-color: #1a3c6e;"></div>
+                        <div class="city-name">New York</div>
+                    </div>
+                    <div class="city-card" onclick="app.searchCity('Los Angeles')">
+                        <div class="city-image" style="background-color: #2d5a87;"></div>
+                        <div class="city-name">Los Angeles</div>
+                    </div>
+                    <div class="city-card" onclick="app.searchCity('San Francisco')">
+                        <div class="city-image" style="background-color: #4073a0;"></div>
+                        <div class="city-name">San Francisco</div>
+                    </div>
+                    <div class="city-card" onclick="app.searchCity('Miami')">
+                        <div class="city-image" style="background-color: #538cb9;"></div>
+                        <div class="city-name">Miami</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Search Results View -->
+        <div id="results-view" class="view" style="display:none;">
+            <section class="results-section">
+                <div class="results-header">
+                    <h2 id="results-title">Search Results</h2>
+                    <button class="btn btn-text" onclick="app.navigate('home')">&larr; Back to Search</button>
+                </div>
+                <div id="results-grid" class="rooms-grid">
+                    <!-- Room cards will be inserted here -->
+                </div>
+                <div id="no-results" class="no-results" style="display:none;">
+                    <h3>No rooms available</h3>
+                    <p>Try different dates or another city</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- My Bookings View -->
+        <div id="my-bookings-view" class="view" style="display:none;">
+            <section class="bookings-section">
+                <h2>My Bookings</h2>
+                <div id="guest-bookings-list" class="bookings-list">
+                    <!-- Bookings will be inserted here -->
+                </div>
+                <div id="no-bookings" class="no-results" style="display:none;">
+                    <h3>No bookings yet</h3>
+                    <p>Start exploring and book your next stay!</p>
+                    <button class="btn btn-primary" onclick="app.navigate('home')">Search Rooms</button>
+                </div>
+            </section>
+        </div>
+
+        <!-- Host Dashboard View -->
+        <div id="host-dashboard-view" class="view" style="display:none;">
+            <section class="dashboard-section">
+                <div class="dashboard-header">
+                    <h2>Host Dashboard</h2>
+                    <button class="btn btn-primary" onclick="app.showModal('add-room-modal')">+ Add New Room</button>
+                </div>
+
+                <div class="dashboard-tabs">
+                    <button class="tab-btn active" onclick="app.switchDashboardTab('rooms')">My Rooms</button>
+                    <button class="tab-btn" onclick="app.switchDashboardTab('bookings')">Incoming Bookings</button>
+                </div>
+
+                <div id="host-rooms-tab" class="tab-content">
+                    <div id="host-rooms-list" class="rooms-grid">
+                        <!-- Host's rooms will be inserted here -->
+                    </div>
+                    <div id="no-host-rooms" class="no-results" style="display:none;">
+                        <h3>No rooms listed yet</h3>
+                        <p>Start hosting by adding your first room!</p>
+                    </div>
+                </div>
+
+                <div id="host-bookings-tab" class="tab-content" style="display:none;">
+                    <div id="host-bookings-list" class="bookings-list">
+                        <!-- Host's bookings will be inserted here -->
+                    </div>
+                    <div id="no-host-bookings" class="no-results" style="display:none;">
+                        <h3>No bookings yet</h3>
+                        <p>Bookings for your rooms will appear here</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="app.hideModal('auth-modal')">&times;</button>
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="app.switchAuthTab('register')">Register</button>
+                <button class="auth-tab" onclick="app.switchAuthTab('login')">Sign In</button>
+            </div>
+
+            <form id="register-form" class="auth-form" onsubmit="app.register(event)">
+                <h3>Create an Account</h3>
+                <div class="form-group">
+                    <label for="reg-name">Full Name</label>
+                    <input type="text" id="reg-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Email</label>
+                    <input type="email" id="reg-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-type">I want to</label>
+                    <select id="reg-type" required>
+                        <option value="guest">Book stays (Guest)</option>
+                        <option value="host">List my property (Host)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+            </form>
+
+            <form id="login-form" class="auth-form" style="display:none;" onsubmit="app.login(event)">
+                <h3>Welcome Back</h3>
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+                <p class="auth-note">Demo: Enter any registered email to sign in</p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div id="booking-modal" class="modal">
+        <div class="modal-content modal-lg">
+            <button class="modal-close" onclick="app.hideModal('booking-modal')">&times;</button>
+            <div class="booking-details">
+                <div class="booking-room-info">
+                    <div id="booking-room-image" class="booking-image"></div>
+                    <div class="booking-info">
+                        <h3 id="booking-room-city">Room in City</h3>
+                        <p class="booking-price">$<span id="booking-room-price">0</span> / night</p>
+                    </div>
+                </div>
+                <form id="booking-form" onsubmit="app.confirmBooking(event)">
+                    <input type="hidden" id="booking-room-id">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="booking-checkin">Check-in</label>
+                            <input type="date" id="booking-checkin" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="booking-checkout">Check-out</label>
+                            <input type="date" id="booking-checkout" required>
+                        </div>
+                    </div>
+                    <div class="booking-summary">
+                        <div class="summary-row">
+                            <span>Price per night</span>
+                            <span>$<span id="summary-price">0</span></span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Number of nights</span>
+                            <span id="summary-nights">0</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>Total</span>
+                            <span>$<span id="summary-total">0</span></span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Confirm Booking</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Room Modal -->
+    <div id="add-room-modal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="app.hideModal('add-room-modal')">&times;</button>
+            <h3>Add New Room</h3>
+            <form id="add-room-form" onsubmit="app.addRoom(event)">
+                <div class="form-group">
+                    <label for="room-city">City</label>
+                    <input type="text" id="room-city" placeholder="e.g., New York" required>
+                </div>
+                <div class="form-group">
+                    <label for="room-price">Price per night ($)</label>
+                    <input type="number" id="room-price" min="1" step="0.01" placeholder="100.00" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Add Room</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2024 StayBook. A demo marketplace reservation system.</p>
+        </div>
+    </footer>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
